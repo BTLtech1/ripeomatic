@@ -222,6 +222,7 @@ struct FruitState {
   float    first_contact_mm = 0; // where this fruit was first touched
   float    first_k = 0;          // this fruit's first stiffness
   float    last_k = 0;
+  float    max_k = 0;             // stiffest reading of this fruit so far (what a swap has to beat)
   float    last_contact_mm = 0;
   uint32_t start_epoch = 0;      // unix time of the first reading (0 if clock unset)
   uint32_t start_millis = 0;     // fallback for elapsed time
@@ -241,6 +242,7 @@ inline void fruitLoad() {
   FR.first_contact_mm = p.getFloat("fc", 0);
   FR.first_k = p.getFloat("fk", 0);
   FR.last_k = p.getFloat("lk", 0);
+  FR.max_k = p.getFloat("mk", FR.last_k);
   FR.last_contact_mm = p.getFloat("lc", 0);
   FR.start_epoch = p.getUInt("start", 0);
   FR.n_readings = (uint16_t)p.getUShort("n", 0);
@@ -258,6 +260,7 @@ inline void fruitSave() {
   p.putFloat("fc", FR.first_contact_mm);
   p.putFloat("fk", FR.first_k);
   p.putFloat("lk", FR.last_k);
+  p.putFloat("mk", FR.max_k);
   p.putFloat("lc", FR.last_contact_mm);
   p.putUInt("start", FR.start_epoch);
   p.putUShort("n", FR.n_readings);

@@ -687,7 +687,10 @@ class Machine {
       return;
     }
     // New avocado?
-    bool isNew = !FR.loaded || ripe::looksLikeNewFruit(r.contact_pos_mm, FR.first_contact_mm, r.stiffness_n_per_mm, FR.last_k, S.t);
+    // A swap is judged against the stiffest reading this fruit has given, not the last one: one soft reading (a spot
+    // you had been squeezing, a slip) used to make the next ordinary reading look 60 % stiffer, and a real unit split
+    // one avocado into three that way.
+    bool isNew = !FR.loaded || ripe::looksLikeNewFruit(r.contact_pos_mm, FR.first_contact_mm, r.stiffness_n_per_mm, FR.max_k > 0 ? FR.max_k : FR.last_k, S.t);
     if (isNew) {
       fruitNew();
       FR.loaded = true;
@@ -697,6 +700,7 @@ class Machine {
       FR.start_millis = millis();
     }
     FR.last_k = r.stiffness_n_per_mm;
+    if (isNew || r.stiffness_n_per_mm > FR.max_k) FR.max_k = r.stiffness_n_per_mm;
     FR.last_contact_mm = r.contact_pos_mm;
     FR.n_readings++;
     FR.last_rating[0] = 0;

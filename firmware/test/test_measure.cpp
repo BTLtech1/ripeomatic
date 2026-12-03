@@ -173,6 +173,11 @@ int main() {
     CHECK(!looksLikeNewFruit(21.0f, 20.0f, 2.8f, 3.0f, t));
     CHECK(looksLikeNewFruit(20.5f, 20.0f, 5.0f, 2.0f, t));        // got much stiffer
     CHECK(!looksLikeNewFruit(20.5f, 0.0f, 5.0f, 0.0f, t));        // no history
+    // a real avocado: 5.46, 7.37, 4.61, 1.64 (a squeezed spot), then 3.17. Against the last reading 3.17 looks like a
+    // swap; against the stiffest so far (what the machine passes now) it does not.
+    CHECK(looksLikeNewFruit(11.1f, 11.5f, 3.17f, 1.64f, t));
+    CHECK(!looksLikeNewFruit(11.1f, 11.5f, 3.17f, 7.37f, t));
+    CHECK(looksLikeNewFruit(11.1f, 11.5f, 30.0f, 7.37f, t));       // a hard one put in: still a new fruit
   }
 
   // ---- days to ripe
