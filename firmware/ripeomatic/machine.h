@@ -380,7 +380,7 @@ class Machine {
       case Job::Measure:
         runMeasurement(false);
         // ripe and "drop ripe avocados" on: the sled has backed off, open the gate
-        if (tipAfter_) { tipAfter_ = false; servo.tip(S.servo_rest_deg, S.servo_tip_deg, S.servo_hold_ms); }
+        if (tipAfter_) { tipAfter_ = false; servo.tip(S.servo_rest_deg, S.servo_tip_deg, S.servo_hold_ms); FR.ejected = true; fruitSave(); }
         break;
       case Job::BladeCal: runMeasurement(true); break;
       case Job::Jog:      jog(jobParam_); stepper.release(); break;
@@ -674,6 +674,26 @@ class Machine {
   }
 
   void processReading(const ripe::Reading& r, const char* ts) {
+    // The empty holder. After an eject the next press runs on until the pad meets the holder itself, which reads as
+    // rock hard (a real unit: touched at 21.5 mm, no give, 12 h after tipping the fruit out). That is "no avocado",
+    // not a reading. The first such touch after an eject teaches the machine where the holder is; from then on a
+    // touch with no give within 1 mm of that place counts as empty whether or not an eject came first.
+    {
+      bool noGive = r.squish_at_cap_mm < 0.15f;
+      bool atWall = S.holder_wall_mm > 0 && fabsf(r.contact_pos_mm - S.holder_wall_mm) < 1.0f;
+      bool deeper = r.contact_pos_mm > FR.last_contact_mm + 4.0f;   // well past where the ejected fruit sat, so not a fresh hard one put in its place
+      if (noGive && (atWall || (FR.ejected && deeper))) {
+        if (!atWall) { S.holder_wall_mm = r.contact_pos_mm; settingsSave(); logEv("  learned where the empty holder is: %.1f mm", S.holder_wall_mm); }
+        logEv("  touched the empty holder at %.1f mm: no avocado", r.contact_pos_mm);
+        bool tell = FR.loaded && !FR.ejected;
+        FR.loaded = false; FR.ejected = false;
+        fruitSave();
+        last.outcome = ripe::Outcome::Empty;
+        if (tell) net.notify("No avocado", "The avocado is gone. Put the next one in.", 2, "avocado");
+        return;
+      }
+      FR.ejected = false;
+    }
     // Still not trustworthy after a second press: log it so it can be looked at, but leave the fruit alone
     // (no new fruit, no new stiffness, no verdict or alert from it).
     if (ripe::suspectPress(r, S.t)) {

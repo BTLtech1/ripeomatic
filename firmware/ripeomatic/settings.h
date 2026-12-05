@@ -19,6 +19,7 @@ struct Settings {
   char ntfy_server[64] = "https://ntfy.sh";
   char ntfy_topic[48]  = "";
   bool notify_nearly   = true;
+  float holder_wall_mm = 0;            // where the pad touches the empty holder (learned after an eject; 0 = not known)
   bool update_check    = true;         // look for a newer build once a day and say so (never installs by itself)
   bool ntfy_ok         = false;        // an alert (ntfy or Discord) has gone through at least once
   char discord_webhook[160] = "";      // https://discord.com/api/webhooks/<id>/<token>
@@ -74,6 +75,7 @@ inline const FieldDef* settingsFields(int& count) {
     {"ntfy_topic",        "ntfy_top", F_STR,   S.ntfy_topic,         sizeof S.ntfy_topic,  false},
     {"notify_nearly",     "ntf_near", F_BOOL,  &S.notify_nearly,     0, false},
     {"update_check",      "upd_chk",  F_BOOL,  &S.update_check,      0, false},
+    {"holder_wall_mm",    "wall_mm",  F_FLOAT, &S.holder_wall_mm,    0, false},
     {"ntfy_ok",           "ntfy_ok",  F_BOOL,  &S.ntfy_ok,           0, false},
     {"discord_webhook",   "discord",  F_STR,   S.discord_webhook,    sizeof S.discord_webhook, true},
     {"motor_checked",     "mot_chk",  F_BOOL,  &S.motor_checked,     0, false},
@@ -230,6 +232,7 @@ struct FruitState {
   bool     notified_nearly = false;
   bool     notified_ripe = false;
   char     last_rating[12] = "";
+  bool     ejected = false;       // this fruit was tipped into the basket: the next hard touch is the empty holder
   float    thr_override = 0;      // ripe line for this avocado from your ratings (0 = use the settings)
 };
 
@@ -250,6 +253,7 @@ inline void fruitLoad() {
   FR.notified_ripe = p.getBool("nr", false);
   p.getString("rating", FR.last_rating, sizeof FR.last_rating);
   FR.thr_override = p.getFloat("tov", 0);
+  FR.ejected = p.getBool("ej", false);
   p.end();
 }
 
@@ -268,6 +272,7 @@ inline void fruitSave() {
   p.putBool("nr", FR.notified_ripe);
   p.putString("rating", FR.last_rating);
   p.putFloat("tov", FR.thr_override);
+  p.putBool("ej", FR.ejected);
   p.end();
 }
 
