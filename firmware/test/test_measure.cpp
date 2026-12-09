@@ -153,6 +153,9 @@ int main() {
     CHECK(judge(2.5f, 6.0f, t) == Verdict::Ripe);
     CHECK(judge(1.4f, 0.0f, t) == Verdict::Ripe);     // no first reading: absolute only
     CHECK(judge(0.0f, 6.0f, t) == Verdict::Unknown);
+    CHECK(judge(10.27f, 30.0f, t) == Verdict::Hard);     // a real hard avocado: wobble, not softening
+    CHECK(judge(6.5f, 30.0f, t) == Verdict::Hard);
+    CHECK(judge(2.6f, 30.0f, t) == Verdict::Firming);    // firm by hand, ripe the next day
     Tunables off; off.ripe_abs_n_per_mm = 0; off.ripe_pct_of_first = 0;
     CHECK(judge(1.0f, 6.0f, off) == Verdict::Unknown);
   }

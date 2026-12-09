@@ -39,6 +39,7 @@ struct Tunables {
   float swap_stiffer_pct    = 60.0f;  // stiffness jump up by this % means a new avocado
 };
 
+constexpr float K_SOFTENING_MAX = 5.0f;   // N/mm: stiffer than this is "hard" whatever the first reading was
 constexpr float K_HARD = 30.0f;      // N/mm reported for "too stiff to measure"
 
 // The machine's own give (mm) at a force, from the jar curve, or from blade_k if there is no curve.
@@ -392,6 +393,11 @@ inline Verdict judge(float stiffness, float first_stiffness, const Tunables& t) 
   if (thr <= 0) return Verdict::Unknown;
   if (stiffness <= thr) return Verdict::Ripe;
   if (stiffness <= thr * 1.3f) return Verdict::Nearly;
+  // "Starting to soften" needs give the machine can actually tell from its own slack. That slack wobbles by 0.1 to
+  // 0.2 mm from press to press, so a hard avocado reads anywhere from about 6 N/mm up to "too stiff to measure"
+  // (a real one: hard, 6.5, 8.3, 6.8, 10.3 in two days while still very firm by hand). All of those are "hard".
+  // A fruit that was firm by hand read 2.3 to 2.9 and was ripe the next day.
+  if (stiffness > K_SOFTENING_MAX) return Verdict::Hard;
   if (first_stiffness > 0 && stiffness < first_stiffness * 0.8f) return Verdict::Firming;
   return Verdict::Hard;
 }
