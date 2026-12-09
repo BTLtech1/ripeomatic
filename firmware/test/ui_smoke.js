@@ -127,7 +127,7 @@ const shots = process.argv[2] || require('os').tmpdir();
   await browser.close();
   const problems = [];
   if (errors.length) problems.push('console/network errors');
-  if (!/N\/mm/.test(out.kval) || out.kval.startsWith('—')) problems.push('no stiffness shown after measuring');
+  if (!/N\/mm|hard/.test(out.kval) || out.kval.startsWith('—')) problems.push('no stiffness shown after measuring');
   if (out.trendPoints2 < 2) problems.push('trend chart has fewer than 2 points');
   if (!/newer build/.test(out.updCheck || '')) problems.push('update check');
   if (!out.sensorStopped || !/Working/.test(out.sensorTest || '')) problems.push('sensor test');

@@ -326,13 +326,14 @@ function render() {
     ? 'The power went off while the sled was moving, so it lost its place. In Motor: jog the sled until it touches the end stop, then tap Set home here.'
     : 'Home isn\'t set yet: jog the sled until it touches the end stop at the motor end, then tap Set home here (in the setup checklist, or under Motor).';
   v.textContent = names[verdict] || verdict; v.className = 'verdict ' + verdict;
-  const tooHard = f.loaded && (f.last_k >= 29.9 || (f.n > 0 && f.last_k <= 0));
+  const HARD_ABOVE = 5;   // N/mm: stiffer than this the fruit gives less than the machine's own wobble, so the number means nothing
+  const tooHard = f.loaded && (f.last_k > HARD_ABOVE || (f.n > 0 && f.last_k <= 0));
   $('kval').innerHTML = tooHard ? 'hard<small> too stiff to measure</small>' : (f.loaded && f.last_k > 0 ? fmt(f.last_k) : '—') + '<small> N/mm</small>';
   if (tooHard && !msg) msg = 'Rock hard: it gave less than the machine can measure.';
   if (tooHard && f.n === 1) msg = 'First reading taken: rock hard, it gave less than the machine can measure.';
   const meta = [];
   if (f.loaded) {
-    if (f.first_k > 0 && f.first_k < 29.7 && f.n > 1) meta.push('<span><b>' + Math.round(100 * f.last_k / f.first_k) + '%</b> of day 1</span>');
+    if (f.first_k > 0 && f.first_k <= HARD_ABOVE && f.n > 1) meta.push('<span><b>' + Math.round(100 * f.last_k / f.first_k) + '%</b> of day 1</span>');
     if (f.elapsed_days != null) meta.push('<span>day <b>' + (Math.floor(f.elapsed_days) + 1) + '</b></span>');
     if (f.days_to_ripe > 0) meta.push('<span>ripe in about <b>' + (f.days_to_ripe < 1 ? 'a day' : Math.round(f.days_to_ripe) + ' days') + '</b></span>');
     else if (f.days_to_ripe === 0 && f.verdict === 'ripe') meta.push('<span><b>ripe</b></span>');
@@ -423,7 +424,7 @@ function drawTrend() {
   const xs = pts.map((q, i) => byTime ? (q.t - t0) / unit : i);
   const xmax = Math.max(byTime ? xs[xs.length - 1] : pts.length - 1, 1);
   const thr = st && st.fruit && st.fruit.threshold > 0 ? st.fruit.threshold : 0;
-  const isHard = k => k >= 29.9 || k <= 0;                    // "too stiff to measure" (and old rows with a nonsense slope)
+  const isHard = k => k > 5 || k <= 0;                    // "too stiff to measure" (and old rows with a nonsense slope)
   // presses the machine did not trust (less give than the hard object) get a grey cross, off the line, and never the label
   const good = pts.filter(q => !q.bad), anyBad = good.length < pts.length;
   const anyHard = good.some(q => isHard(q.k));
@@ -450,7 +451,7 @@ function drawTrend() {
     const x = X(xs[i]), y = a.y(q.yf);
     h += `<g style="stroke:var(--mute);stroke-width:2"><line x1="${x - 4}" y1="${y - 4}" x2="${x + 4}" y2="${y + 4}"/><line x1="${x - 4}" y1="${y + 4}" x2="${x + 4}" y2="${y - 4}"/><title>not trusted: less give than the hard object (${q.hard ? 'hard' : q.k.toFixed(2) + ' N/mm'})</title></g>`;
   });
-  pts.forEach((q, i) => q.bad ? 0 : h += `<circle class="pt" cx="${X(xs[i]).toFixed(1)}" cy="${a.y(q.yf).toFixed(1)}" r="${i === last ? 6 : 4.5}" style="${q.hard ? 'fill:var(--card);stroke:var(--green);stroke-width:2.5' : 'stroke:var(--card);stroke-width:1.5'}"><title>${q.hard ? 'too stiff to measure' : q.k.toFixed(2) + ' N/mm'}</title></circle>`);
+  pts.forEach((q, i) => q.bad ? 0 : h += `<circle class="pt" cx="${X(xs[i]).toFixed(1)}" cy="${a.y(q.yf).toFixed(1)}" r="${i === last ? 6 : 4.5}" style="${q.hard ? 'fill:var(--card);stroke:var(--green);stroke-width:2.5' : 'stroke:var(--card);stroke-width:1.5'}"><title>${q.hard ? 'hard: too stiff to measure' + (q.k > 0 && q.k < 29.9 ? ' (raw ' + q.k.toFixed(1) + ')' : '') : q.k.toFixed(2) + ' N/mm'}</title></circle>`);
   // the newest reading carries its number
   if (last >= 0) { const q = pts[last], x = X(xs[last]), y = a.y(q.yf);
     h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" style="fill:none;stroke:var(--green);stroke-opacity:.35;stroke-width:2"/>`;
