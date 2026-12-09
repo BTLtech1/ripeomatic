@@ -302,6 +302,7 @@ const names = {unknown: '—', hard: 'Hard', firming: 'Starting to soften', near
 let verdict = f.verdict || 'unknown', msg = '';
 if (!f.loaded && !busy) { verdict = 'unknown'; msg = s.last && s.last.outcome === 'empty' ? 'No avocado in the machine. Put one in and tap Measure now.' : (s.simulate ? 'Simulation: a virtual avocado is in the machine. Tap Measure now to press it.' : 'No reading yet. Put an avocado in and tap Measure now.'); }
 else if (f.n === 1) msg = 'First reading taken. The trend starts with the next one.';
+else if (verdict === 'ripe' && f.own_line && f.rating) msg = 'You said it is ' + f.rating + ', so this avocado counts as ripe from its last reading down. The machine had not called it ripe itself.';
 else if (verdict === 'ripe') msg = 'Eat it today or move it to the fridge.';
 else if (verdict === 'nearly' && f.own_line) msg = 'You said it is not ripe yet, so the ripe line for this avocado moved below its last reading. Checking every 3 hours.';
 else if (verdict === 'nearly') msg = 'Probably ready tomorrow. Checking more often now.';
@@ -314,7 +315,8 @@ if (!s.home_known && !s.simulate && !busy) msg = s.home_lost
 : 'Home isn\'t set yet: jog the sled until it touches the end stop at the motor end, then tap Set home here (in the setup checklist, or under Motor).';
 v.textContent = names[verdict] || verdict; v.className = 'verdict ' + verdict;
 const HARD_ABOVE = 5;   // N/mm: stiffer than this the fruit gives less than the machine's own wobble, so the number means nothing
-const tooHard = f.loaded && (f.last_k > HARD_ABOVE || (f.n > 0 && f.last_k <= 0));
+const saysSoft = verdict === 'ripe' || verdict === 'nearly' || verdict === 'firming';   // e.g. you rated it ready: the number matters again
+const tooHard = f.loaded && ((f.last_k > HARD_ABOVE && !(saysSoft && f.last_k < 29.9)) || (f.n > 0 && f.last_k <= 0));
 $('kval').innerHTML = tooHard ? 'hard<small> too stiff to measure</small>' : (f.loaded && f.last_k > 0 ? fmt(f.last_k) : '—') + '<small> N/mm</small>';
 if (tooHard && !msg) msg = 'Rock hard: it gave less than the machine can measure.';
 if (tooHard && f.n === 1) msg = 'First reading taken: rock hard, it gave less than the machine can measure.';
