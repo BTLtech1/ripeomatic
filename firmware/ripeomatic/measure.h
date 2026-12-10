@@ -385,8 +385,11 @@ inline Verdict judge(float stiffness, float first_stiffness, const Tunables& t) 
   if (stiffness <= 0) return Verdict::Unknown;
   float thr = 0;
   if (t.ripe_abs_n_per_mm > 0) thr = t.ripe_abs_n_per_mm;
-  // a first reading that was "too stiff to measure" (K_HARD) is not a baseline: only the absolute threshold applies
-  if (t.ripe_pct_of_first > 0 && first_stiffness > 0 && first_stiffness < K_HARD * 0.99f) {
+  // The "% of the first reading" line needs a first reading that measured the fruit. Above K_SOFTENING_MAX the
+  // first reading is the machine's own wobble on a hard avocado (anywhere from 6 to 30), and 45 % of that is not a
+  // ripe line: a real unit read 7.88 on a fresh avocado, 3.52 the next morning (45 % of 7.88 is 3.55), called it
+  // ripe and tipped it out while it was still firm. Only the absolute line applies then.
+  if (t.ripe_pct_of_first > 0 && first_stiffness > 0 && first_stiffness <= K_SOFTENING_MAX) {
     float rel = first_stiffness * t.ripe_pct_of_first / 100.0f;
     if (rel > thr) thr = rel;   // whichever comes first = the higher threshold
   }
@@ -425,7 +428,7 @@ inline bool looksLikeNewFruit(float contact_pos, float first_contact_pos, float 
 inline float daysToRipe(float first_stiffness, float now_stiffness, float days_elapsed, float threshold) {
   if (first_stiffness <= 0 || now_stiffness <= 0 || threshold <= 0 || days_elapsed < 0.5f) return -1;
   if (now_stiffness <= threshold) return 0;
-  if (first_stiffness >= K_HARD * 0.99f) return -1;           // first reading was "too stiff to measure": no rate to go on
+  if (first_stiffness > K_SOFTENING_MAX) return -1;           // first reading was in the hard range (machine wobble): no rate to go on
   if (now_stiffness >= first_stiffness * 0.98f) return -1;   // hasn't started softening
   float rate = logf(first_stiffness / now_stiffness) / days_elapsed;   // per day
   if (rate <= 1e-4f) return -1;

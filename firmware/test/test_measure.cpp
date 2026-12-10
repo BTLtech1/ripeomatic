@@ -147,10 +147,12 @@ int main() {
   // ---- verdicts
   {
     Tunables t;  // abs 1.5, pct 45
-    CHECK(judge(6.0f, 6.0f, t) == Verdict::Hard);
-    CHECK(judge(4.0f, 6.0f, t) == Verdict::Firming);
-    CHECK(judge(3.0f, 6.0f, t) == Verdict::Nearly);   // thr = max(1.5, 2.7) = 2.7; 3.0 <= 3.51
-    CHECK(judge(2.5f, 6.0f, t) == Verdict::Ripe);
+    CHECK(judge(4.5f, 4.5f, t) == Verdict::Hard);
+    CHECK(judge(3.5f, 4.5f, t) == Verdict::Firming);
+    CHECK(judge(2.5f, 4.5f, t) == Verdict::Nearly);   // thr = max(1.5, 2.03) = 2.03; 2.5 <= 2.63
+    CHECK(judge(2.0f, 4.5f, t) == Verdict::Ripe);
+    CHECK(judge(3.52f, 7.88f, t) == Verdict::Firming); // a real fresh avocado: 7.88 then 3.52 was firm, not ripe
+    CHECK(judge(3.0f, 6.0f, t) == Verdict::Firming);   // first reading in the hard range: absolute line only
     CHECK(judge(1.4f, 0.0f, t) == Verdict::Ripe);     // no first reading: absolute only
     CHECK(judge(0.0f, 6.0f, t) == Verdict::Unknown);
     CHECK(judge(10.27f, 30.0f, t) == Verdict::Hard);     // a real hard avocado: wobble, not softening
@@ -186,10 +188,11 @@ int main() {
   // ---- days to ripe
   {
     // 6 → 4 N/mm over 2 days, threshold 2.7: rate = ln(1.5)/2 = 0.2027/day; d = ln(4/2.7)/0.2027 = 1.94
-    CHECK_NEAR(daysToRipe(6.0f, 4.0f, 2.0f, 2.7f), 1.94, 0.05);
-    CHECK(daysToRipe(6.0f, 6.0f, 2.0f, 2.7f) < 0);
-    CHECK(daysToRipe(6.0f, 2.0f, 2.0f, 2.7f) == 0);
-    CHECK(daysToRipe(6.0f, 4.0f, 0.1f, 2.7f) < 0);
+    CHECK_NEAR(daysToRipe(4.5f, 3.0f, 2.0f, 2.0f), 2.0, 0.05);
+    CHECK(daysToRipe(4.5f, 4.5f, 2.0f, 2.0f) < 0);
+    CHECK(daysToRipe(4.5f, 1.8f, 2.0f, 2.0f) == 0);
+    CHECK(daysToRipe(4.5f, 3.0f, 0.1f, 2.0f) < 0);
+    CHECK(daysToRipe(7.88f, 3.52f, 0.5f, 1.5f) < 0);   // first reading in the hard range: no estimate
   }
 
   // ---- CSV

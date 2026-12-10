@@ -242,7 +242,7 @@ class Machine {
   float thresholdNow() const {
     if (FR.thr_override > 0) return FR.thr_override;
     float thr = S.t.ripe_abs_n_per_mm > 0 ? S.t.ripe_abs_n_per_mm : 0;
-    if (S.t.ripe_pct_of_first > 0 && FR.first_k > 0 && FR.first_k < ripe::K_HARD * 0.99f) {
+    if (S.t.ripe_pct_of_first > 0 && FR.first_k > 0 && FR.first_k <= ripe::K_SOFTENING_MAX) {   // same rule as ripe::judge
       float rel = FR.first_k * S.t.ripe_pct_of_first / 100.0f;
       if (rel > thr) thr = rel;
     }
