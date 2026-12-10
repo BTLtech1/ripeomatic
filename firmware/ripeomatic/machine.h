@@ -271,7 +271,13 @@ class Machine {
     if (FR.loaded && FR.last_k > 0 && FR.last_k < ripe::K_HARD * 0.99f) {
       ripe::Verdict v = verdictNow();
       bool notYet = !strcmp(rating, "hard") || !strcmp(rating, "firm");
-      if (notYet && (v == ripe::Verdict::Ripe || v == ripe::Verdict::Nearly)) {
+      // Above K_SOFTENING_MAX the machine is reading a hard fruit, and there a thumb must not overrule it: a real
+      // unit was rated "ready" at about 10 N/mm, called the fruit ripe on that say-so and tipped it out, and it was
+      // not ripe. The rating is still logged. A line that an earlier rating put up there is taken down again.
+      if (FR.last_k > ripe::K_SOFTENING_MAX) {
+        if (FR.thr_override > ripe::K_SOFTENING_MAX) { FR.thr_override = 0; FR.notified_ripe = false; }
+        logEv("you said %s, but it reads hard (%.2f N/mm): rating saved, ripe line left alone", rating, FR.last_k);
+      } else if (notYet && (v == ripe::Verdict::Ripe || v == ripe::Verdict::Nearly)) {
         FR.thr_override = FR.last_k * 0.85f;
         FR.notified_ripe = false;
         logEv("you said %s at %.2f N/mm: ripe line for this avocado now %.2f, checking every 3 h", rating, FR.last_k, FR.thr_override);

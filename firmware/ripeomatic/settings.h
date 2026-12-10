@@ -253,6 +253,7 @@ inline void fruitLoad() {
   FR.notified_ripe = p.getBool("nr", false);
   p.getString("rating", FR.last_rating, sizeof FR.last_rating);
   FR.thr_override = p.getFloat("tov", 0);
+  if (FR.thr_override > ripe::K_SOFTENING_MAX) FR.thr_override = 0;   // set by a rating on a hard reading (older firmware): drop it
   FR.ejected = p.getBool("ej", false);
   p.end();
 }
