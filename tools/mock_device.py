@@ -78,7 +78,7 @@ def verdict(k, first):
         return "ripe"
     if k <= thr * 1.3:
         return "nearly"
-    if first > 0 and k < first * 0.8:
+    if k <= 5.0:
         return "firming"
     return "hard"
 
@@ -204,10 +204,6 @@ class H(BaseHTTPRequestHandler):
                 days = (time.time() - f["start"]) / DAY_SECONDS if f["loaded"] and f["start"] else None
                 thr = threshold()
                 v = verdict(f["last_k"], f["first_k"]) if f["loaded"] else "unknown"
-                d2r = -1
-                if f["loaded"] and days and days > 0.5 and f["last_k"] > 0 and f["last_k"] < f["first_k"] * 0.98:
-                    rate = math.log(f["first_k"] / f["last_k"]) / days
-                    d2r = 0 if f["last_k"] <= thr else min(30, math.log(f["last_k"] / thr) / rate)
                 nxt = -1
                 if settings["auto_enabled"]:
                     due = (state["last_measure"] or state["boot"]) + (settings["interval_h"] * 3600 if state["last_measure"] else 60)
@@ -223,7 +219,7 @@ class H(BaseHTTPRequestHandler):
                     "log_bytes": sum(len(r) + 1 for r in state["rows"]), "fs_free": 1400000, "next_auto_s": nxt, "error": state["error"],
                     "fruit": {"id": fruit_id(), "loaded": f["loaded"], "n": f["n"], "first_k": f["first_k"], "last_k": f["last_k"],
                               "first_contact": f["first_contact"], "last_contact": f["last_contact"], "start_epoch": int(f["start"]),
-                              **({"elapsed_days": days} if days is not None else {}), "threshold": thr, "verdict": v, "days_to_ripe": d2r,
+                              **({"elapsed_days": days} if days is not None else {}), "threshold": thr, "verdict": v,
                               "rating": f["rating"], "ripe_notified": f["nr"]},
                     "last": state["last"],
                 })

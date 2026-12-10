@@ -395,14 +395,14 @@ inline Verdict judge(float stiffness, float first_stiffness, const Tunables& t) 
     if (rel > thr) thr = rel;   // whichever comes first = the higher threshold
   }
   if (thr <= 0) return Verdict::Unknown;
+  // Absolute bands, the same for every avocado however it started. Above K_SOFTENING_MAX the fruit gives less than
+  // the machine's own wobble (a real hard avocado read anywhere from 6 to "too stiff"), so that is "hard". Below it
+  // the fruit is giving: firm at first (a real one, firm with slight give, read 2.3 to 2.9), then nearly, then ripe.
+  // (Comparing with the first reading, as this used to, failed both ways: a hard first reading is junk, and an
+  // avocado that went in already giving never counted as softening.)
   if (stiffness <= thr) return Verdict::Ripe;
   if (stiffness <= thr * 1.3f) return Verdict::Nearly;
-  // "Starting to soften" needs give the machine can actually tell from its own slack. That slack wobbles by 0.1 to
-  // 0.2 mm from press to press, so a hard avocado reads anywhere from about 6 N/mm up to "too stiff to measure"
-  // (a real one: hard, 6.5, 8.3, 6.8, 10.3 in two days while still very firm by hand). All of those are "hard".
-  // A fruit that was firm by hand read 2.3 to 2.9 and was ripe the next day.
-  if (stiffness > K_SOFTENING_MAX) return Verdict::Hard;
-  if (first_stiffness > 0 && stiffness < first_stiffness * 0.8f) return Verdict::Firming;
+  if (stiffness <= K_SOFTENING_MAX) return Verdict::Firming;
   return Verdict::Hard;
 }
 
@@ -423,19 +423,6 @@ inline bool looksLikeNewFruit(float contact_pos, float first_contact_pos, float 
   return false;
 }
 
-// Rough days-to-ripe from the fruit's own decay so far. Stiffness decays about
-// exponentially; with two points (first, now) and the time between them we get
-// the rate. Returns -1 if it can't say. Pooled data will replace this.
-inline float daysToRipe(float first_stiffness, float now_stiffness, float days_elapsed, float threshold) {
-  if (first_stiffness <= 0 || now_stiffness <= 0 || threshold <= 0 || days_elapsed < 0.5f) return -1;
-  if (now_stiffness <= threshold) return 0;
-  if (first_stiffness > K_SOFTENING_MAX) return -1;           // first reading was in the hard range (machine wobble): no rate to go on
-  if (now_stiffness >= first_stiffness * 0.98f) return -1;   // hasn't started softening
-  float rate = logf(first_stiffness / now_stiffness) / days_elapsed;   // per day
-  if (rate <= 1e-4f) return -1;
-  float d = logf(now_stiffness / threshold) / rate;
-  return d > 30 ? 30 : d;
-}
 
 // ---- CSV -----------------------------------------------------------------------
 // Schema v1 (docs/data-sharing.md). Human ratings are their own rows with the

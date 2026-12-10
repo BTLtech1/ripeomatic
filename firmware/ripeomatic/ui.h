@@ -305,8 +305,8 @@ else if (f.n === 1) msg = 'First reading taken. The trend starts with the next o
 else if (verdict === 'ripe' && f.own_line && f.rating) msg = 'You said it is ' + f.rating + ', so this avocado counts as ripe from its last reading down. The machine had not called it ripe itself.';
 else if (verdict === 'ripe') msg = 'Eat it today or move it to the fridge.';
 else if (verdict === 'nearly' && f.own_line) msg = 'You said it is not ripe yet, so the ripe line for this avocado moved below its last reading. Checking every 3 hours.';
-else if (verdict === 'nearly') msg = 'Probably ready tomorrow. Checking more often now.';
-else if (verdict === 'firming') msg = 'The surface has started to give. It is usually ready within about a day: check it by thumb. Checking more often now.';
+else if (verdict === 'nearly') msg = 'Getting close: check it by thumb. Checking more often now.';
+else if (verdict === 'firming') msg = 'It has started to give. Checking more often now.';
 else if (verdict === 'hard' && f.n > 1) msg = 'Not softening yet.';
 if (s.last && s.last.outcome === 'overtravel') msg = 'Last press never reached the force cap: very soft fruit, or check the sensor.';
 if (s.last && s.last.outcome === 'aborted') msg = 'Last press was stopped: ' + (s.error || 'aborted') + '.' + (/bottomed/.test(s.error || '') ? ' The sensor ran out of range before the press reached full force. Check the blade can move freely, then redo the force and blade calibrations; if it keeps happening, lower Force cap in Settings.' : '');
@@ -322,10 +322,8 @@ if (tooHard && !msg) msg = 'Rock hard: it gave less than the machine can measure
 if (tooHard && f.n === 1) msg = 'First reading taken: rock hard, it gave less than the machine can measure.';
 const meta = [];
 if (f.loaded) {
-if (f.first_k > 0 && f.first_k <= HARD_ABOVE && f.n > 1) meta.push('<span><b>' + Math.round(100 * f.last_k / f.first_k) + '%</b> of day 1</span>');
 if (f.elapsed_days != null) meta.push('<span>day <b>' + (Math.floor(f.elapsed_days) + 1) + '</b></span>');
-if (f.days_to_ripe > 0) meta.push('<span>ripe in about <b>' + (f.days_to_ripe < 1 ? 'a day' : Math.round(f.days_to_ripe) + ' days') + '</b></span>');
-else if (f.days_to_ripe === 0 && f.verdict === 'ripe') meta.push('<span><b>ripe</b></span>');
+if (f.verdict === 'ripe') meta.push('<span><b>ripe</b></span>');
 meta.push('<span>' + f.n + ' reading' + (f.n === 1 ? '' : 's') + '</span>');
 { // when the last press was: the newest row with a number, by the clock if the board has the time
 const lr = rows.filter(r => r.stiffness_n_per_mm !== '').pop(), t = lr ? Date.parse(lr.timestamp) : NaN;
@@ -465,7 +463,7 @@ for (let i = 0; i <= 5; i++) { const x = a.x(i / 5); h += `<text x="${x}" y="${H
 h += `<path class="cv" d="${pts.map((q, i) => (i ? 'L' : 'M') + a.x(q[0] / xmax).toFixed(1) + ' ' + a.y(q[1] / ymax).toFixed(1)).join(' ')}"/>`;
 svg.innerHTML = h;
 const k = liveCache && liveCache.k;
-$('chartnote').textContent = 'Force vs. squish for the ' + (live ? 'press in progress' : 'last press') + (k >= 29.9 || k < 0 ? ' · no measurable squish: stiffer than the machine can tell' : k ? ' · slope ' + fmt(k) + ' N/mm, r² ' + fmt(liveCache.r2, 3) : '') + '. Blade bend already subtracted.';
+$('chartnote').textContent = 'Force vs. squish for the ' + (live ? 'press in progress' : 'last press') + (k >= 29.9 || k < 0 ? ' · no measurable squish: stiffer than the machine can tell' : k ? ' · reading ' + fmt(k) + ' N/mm' : '') + '. Blade bend already subtracted.';
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
 // ---- actions --------------------------------------------------------------

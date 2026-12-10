@@ -745,13 +745,12 @@ class Machine {
     ripe::Verdict v = verdictNow();
     char msg[160];
     if (v == ripe::Verdict::Ripe && !FR.notified_ripe) {
-      snprintf(msg, sizeof msg, "Stiffness %.2f N/mm (%.0f%% of day 1). Eat it today or fridge it.", FR.last_k, FR.first_k > 0 ? 100 * FR.last_k / FR.first_k : 0);
+      snprintf(msg, sizeof msg, "Stiffness %.2f N/mm. Eat it today or fridge it.", FR.last_k);
       bool drop = S.gate_auto && S.gate_fitted && ENABLE_SERVO;
       if (drop) { strlcat(msg, " It's in the basket.", sizeof msg); tipAfter_ = true; }
       if (net.notify("Avocado is ripe", msg, 4, "avocado,tada")) FR.notified_ripe = true;
     } else if (v == ripe::Verdict::Nearly && S.notify_nearly && !FR.notified_nearly) {
-      float d = ripe::daysToRipe(FR.first_k, FR.last_k, elapsedDays(), thresholdNow());
-      snprintf(msg, sizeof msg, "Stiffness %.2f N/mm. Probably ripe %s.", FR.last_k, d > 0 && d < 1.5f ? "tomorrow" : "in a day or two");
+      snprintf(msg, sizeof msg, "Stiffness %.2f N/mm. Getting close: check it by thumb.", FR.last_k);
       if (net.notify("Avocado almost ripe", msg, 3, "avocado")) FR.notified_nearly = true;
     }
     fruitSave();
