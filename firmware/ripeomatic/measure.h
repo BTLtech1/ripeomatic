@@ -33,7 +33,9 @@ struct Tunables {
   float safety_margin_mm    = 2.0f;   // switch to creep this far before last contact
   float max_travel_mm       = 42.0f;  // give up (empty nest) past this
   float max_squish_mm       = 6.0f;   // give up (mush / sensor fault) past this: more than this only bruises the fruit
-  float ripe_abs_n_per_mm   = 1.5f;   // ripe below this stiffness (0 = off). PLACEHOLDER until data
+  float ripe_abs_n_per_mm   = 1.9f;   // ripe below this stiffness (0 = off). From two rated runs on the first unit:
+                                      // one firm at 2.3-2.9 and ripe at 1.44, one firm at 2.29 and ripe to overripe at
+                                      // 1.6-1.9 (readings stop falling once it is ripe). Still a guess until pooled data
   float ripe_pct_of_first   = 0.0f;   // ...or below this % of the fruit's first reading (0 = off). Off by default: ripe is how
                                       // soft the fruit is now, and avocados start anywhere from rock hard to nearly ready
   float swap_contact_mm     = 6.0f;   // contact position jump that means a new avocado

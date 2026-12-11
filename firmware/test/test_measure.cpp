@@ -146,9 +146,9 @@ int main() {
 
   // ---- verdicts
   {
-    Tunables t;  // abs 1.5; the % rule is off by default, these lines test it switched on
+    Tunables t;  // abs 1.9; the % rule is off by default, these lines test it switched on
     t.ripe_pct_of_first = 45;
-    CHECK(judge(2.5f, 4.5f, t) == Verdict::Nearly);   // thr = max(1.5, 2.03) = 2.03; 2.5 <= 2.63
+    CHECK(judge(2.5f, 4.5f, t) == Verdict::Nearly);   // thr = max(1.9, 2.03) = 2.03; 2.5 <= 2.63
     CHECK(judge(2.0f, 4.5f, t) == Verdict::Ripe);
     CHECK(judge(3.52f, 7.88f, t) == Verdict::Firming); // a real fresh avocado: 7.88 then 3.52 was firm, not ripe
     CHECK(judge(1.4f, 0.0f, t) == Verdict::Ripe);     // no first reading: absolute only
@@ -159,9 +159,12 @@ int main() {
     CHECK(judge(3.71f, 3.71f, d) == Verdict::Firming); // went in already giving: softening from the first reading
     CHECK(judge(2.6f, 30.0f, d) == Verdict::Firming);  // firm by hand, ripe the next day
     CHECK(judge(4.5f, 0.0f, d) == Verdict::Firming);
-    CHECK(judge(1.6f, 3.71f, d) == Verdict::Nearly);
-    CHECK(judge(1.45f, 3.71f, d) == Verdict::Ripe);
-    CHECK(judge(1.67f, 3.71f, d) != Verdict::Ripe);
+    // two real runs: ripe at 1.44; ripe to overripe at 1.61, 1.86, 1.69 after reading 2.29 while firm
+    CHECK(judge(1.44f, 3.0f, d) == Verdict::Ripe);
+    CHECK(judge(1.61f, 3.51f, d) == Verdict::Ripe);
+    CHECK(judge(1.86f, 3.51f, d) == Verdict::Ripe);
+    CHECK(judge(2.29f, 3.51f, d) == Verdict::Nearly);  // firm with give: half a day to a day out
+    CHECK(judge(2.9f, 3.51f, d) == Verdict::Firming);
     Tunables off; off.ripe_abs_n_per_mm = 0; off.ripe_pct_of_first = 0;
     CHECK(judge(1.0f, 6.0f, off) == Verdict::Unknown);
   }
