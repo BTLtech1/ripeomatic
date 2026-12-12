@@ -22,13 +22,7 @@ manifest = (
     '"background_color":"#f4f3ec","theme_color":"#2e4a21",'
     '"icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}'
 )
-icon = (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    '<rect width="64" height="64" rx="14" fill="#2e4a21"/>'
-    '<path d="M32 6c8 0 12 9 13 18 2 12 8 17 8 24 0 6-9 9-21 9S11 54 11 48c0-7 6-12 8-24C20 15 24 6 32 6z" fill="#8bc65d"/>'
-    '<path d="M32 13c5 0 8 7 9 15 1 9 6 14 6 19 0 4-7 6-15 6s-15-2-15-6c0-5 5-10 6-19 1-8 4-15 9-15z" fill="#e3f0c3"/>'
-    '<circle cx="32" cy="45" r="7" fill="#6b4a2b"/></svg>'
-)
+icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2e4a21"/><g transform="translate(32 33) scale(.9) translate(-32 -33)"><path d="M30 5C36 5 40 10 41 16C42 22 44 25 47 29C51 34 52 39 52 43C52 54 43 61 32 61C21 61 12 54 12 43C12 37 15 32 18 28C21 24 21 20 22 15C23 9 26 5 30 5Z" fill="#3e6a24"/><path d="M30 5C36 5 40 10 41 16C42 22 44 25 47 29C51 34 52 39 52 43C52 54 43 61 32 61C21 61 12 54 12 43C12 37 15 32 18 28C21 24 21 20 22 15C23 9 26 5 30 5Z" fill="#a6cf5f" transform="translate(32 41) scale(.87) translate(-32 -41)"/><path d="M30 5C36 5 40 10 41 16C42 22 44 25 47 29C51 34 52 39 52 43C52 54 43 61 32 61C21 61 12 54 12 43C12 37 15 32 18 28C21 24 21 20 22 15C23 9 26 5 30 5Z" fill="#ecf1b5" transform="translate(32 42) scale(.74) translate(-32 -42)"/><circle cx="32" cy="44" r="9.5" fill="#7a4a26"/><circle cx="29" cy="41" r="2.6" fill="#a0693c"/></g></svg>'
 sw = (
     "self.addEventListener('install',e=>self.skipWaiting());"
     "self.addEventListener('activate',e=>self.clients.claim());"
